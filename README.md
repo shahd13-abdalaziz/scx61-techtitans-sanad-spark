@@ -1,4 +1,4 @@
-﻿# SANAD Arabic News Classification at Scale with Spark MLlib
+# SANAD Arabic News Classification at Scale with Spark MLlib
 
 **Team:** Tech Titans, SCx61 Distributed Computing, BFCAI Benha University, Fall 2026
 

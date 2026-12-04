@@ -1,2 +1,2 @@
-﻿| Name | GitHub | Owned parts | % |
+| Name | GitHub | Owned parts | % |
 |------|--------|-------------|---|
