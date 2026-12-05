@@ -1,4 +1,4 @@
-# Data: SANAD
+# Data: SANAD (Khaleej subset)
 
 **SANAD: Single-Label Arabic News Articles Dataset for Automatic Text Categorization**
 
@@ -9,35 +9,77 @@
   categorization*, Data in Brief, 2019. DOI `10.1016/j.dib.2019.104076`
 - Authors: Omar Einea, Ashraf Elnagar, Ridhwan Al Debsi (University of Sharjah)
 
-## Content
-
-- Raw Arabic news articles scraped from three portals: **AlKhaleej**, **AlArabiya**, **Akhbarona**
-  (190k+ articles in total, kept in raw form: no cleaning or stemming).
-- 7 categories: **Culture, Finance, Medical, Politics, Religion, Sports, Tech**.
-  AlArabiya has no Religion category (6 categories).
-- AlKhaleej is balanced; AlArabiya and Akhbarona are not.
-- Expected layout after extraction (per the Mendeley description): one folder per portal,
-  each with one sub-folder per category, each holding one text file per article.
-  `SANAD_SUBSET` is a balanced benchmark subset with 90% training / 10% testing folders.
-  **Confirm the real layout after the first download and update this section.**
-
-## Size
-
-- Full download: **TBD** (fill in the `du -sh data/raw` output after downloading). Far above 50 MB,
-  so it is never committed.
-- `data/sample/`: 30 articles per category, below 5 MB, committed to Git.
-
 ## License
 
-**TBD, verify on the Mendeley page.** The license field did not load when this README was written.
-Do not redistribute the full dataset in this repo; only the small sample is included.
+**CC BY 4.0** (as shown on the Mendeley page). Reuse and redistribution are allowed with attribution;
+please cite the paper above. `data/sample/` is a small excerpt of the dataset and falls under the same license.
+
+## What we use
+
+SANAD has three portals (190k+ articles, raw and uncleaned): AlKhaleej, AlArabiya, Akhbarona.
+Files on the Mendeley page: `Akhbarona.zip` (88.4 MB), `Arabiya.zip` (76.2 MB),
+`Khaleej.zip` (66.8 MB), `SANAD_SUBSET.zip` (152 MB).
+
+We use **`Khaleej.zip`** only: 45,500 articles from alkhaleej.ae, **7 balanced categories**
+(Culture, Finance, Medical, Politics, Religion, Sports, Tech), **6,500 articles per category**.
+
+## Layout and size
+
+After extraction (checked on the real download):
+
+```
+data/raw/Khaleej/
+  Culture/   0000.txt 0001.txt ...   (6,500 files)
+  Finance/   ...
+  Medical/   ...
+  Politics/  ...
+  Religion/  ...
+  Sports/    ...
+  Tech/      ...
+```
+
+One `.txt` file per article. Zip: 66.8 MB. Extracted: about 172 MB. This is above 50 MB, so it is
+never committed (`data/raw/` is git-ignored).
 
 ## How to get it
 
+Linux / macOS / Docker:
+
 ```bash
-bash data/download.sh      # downloads and extracts into data/raw/ (git-ignored)
-python data/make_sample.py data/raw/<portal-folder>   # rebuilds data/sample/
+bash data/download.sh
 ```
 
-`download.sh` has not been tested against the live site yet. If it fails, download the
-files manually from the Mendeley page into `data/raw/` and re-run it.
+The automatic link lookup in `download.sh` is untested against the live site. If it fails, download
+`Khaleej.zip` from the Mendeley page and put it in `data/raw/`, then run the script again (it extracts it).
+
+Windows (PowerShell, from the repo root):
+
+```powershell
+mkdir data/raw
+Move-Item $HOME\Downloads\Khaleej.zip data\raw\
+Expand-Archive data\raw\Khaleej.zip -DestinationPath data\raw\Khaleej
+```
+
+(`Expand-Archive` takes several minutes: it is 45,500 small files.)
+
+## Sample (committed)
+
+`data/sample/<category>/*.txt`: 30 random articles per category (seed 42), 210 files, 0.81 MB.
+Rebuild it with:
+
+```bash
+python data/make_sample.py data/raw/Khaleej
+```
+
+## Serial baseline (reference numbers)
+
+`python src/serial/train_classify.py --data-dir data/raw/Khaleej`
+(TF-IDF + Logistic Regression, scikit-learn, one process; stratified 80/20 split, `random_state=42`).
+Measured on one team laptop, so hardware-dependent:
+
+| Metric | Value |
+|---|---|
+| Articles | 45,500 (train 36,400 / test 9,100) |
+| Training time | 18.41 s |
+| Accuracy | 0.9791 |
+| Classification speed | 4,253.7 articles/second |
