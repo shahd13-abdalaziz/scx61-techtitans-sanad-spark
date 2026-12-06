@@ -1,4 +1,4 @@
-.PHONY: up run bench test down logs
+.PHONY: up run bench test partitions fault down logs
 
 up:
 	docker compose up -d --build
@@ -12,6 +12,13 @@ bench:
 
 test:
 	docker compose exec master python tests/test_correctness.py
+	docker compose exec master python tests/test_partition_stats.py
+
+partitions:
+	bash benchmarks/run_partitions.sh
+
+fault:
+	bash benchmarks/fault_tolerance.sh
 
 down:
 	docker compose down
