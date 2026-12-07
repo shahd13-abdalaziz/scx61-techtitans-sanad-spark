@@ -13,7 +13,7 @@ from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
 
 
-def load_articles(spark, data_dir, max_per_class=None, seed=42, cache=False):
+def load_articles(spark, data_dir, max_per_class=None, data_pct=100.0, seed=42, cache=False):
     root = Path(data_dir).resolve()
     rows = []
 
@@ -25,6 +25,13 @@ def load_articles(spark, data_dir, max_per_class=None, seed=42, cache=False):
             continue
 
         files = sorted(category_dir.glob("*.txt"))
+        if not files:
+            continue
+
+        if data_pct < 100.0:
+            rng = random.Random(seed)
+            pct_limit = max(1, round(len(files) * (data_pct / 100.0)))
+            files = rng.sample(files, min(pct_limit, len(files)))
 
         if max_per_class is not None:
             rng = random.Random(seed)
@@ -152,6 +159,7 @@ def main():
     parser.add_argument("--test-size", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-per-class", type=int, default=None)
+    parser.add_argument("--data-pct", type=float, default=100.0)
     parser.add_argument("--max-features", type=int, default=50000)
     parser.add_argument("--max-iter", type=int, default=300)
     parser.add_argument("--cache", action="store_true")
@@ -163,6 +171,9 @@ def main():
 
     if args.max_per_class is not None and args.max_per_class < 1:
         parser.error("--max-per-class must be positive")
+
+    if not 0 < args.data_pct <= 100:
+        parser.error("--data-pct must be between 0 (exclusive) and 100 (inclusive)")
 
     if args.max_features < 1 or args.max_iter < 1:
         parser.error("--max-features and --max-iter must be positive")
@@ -184,6 +195,7 @@ def main():
             spark=spark,
             data_dir=args.data_dir,
             max_per_class=args.max_per_class,
+            data_pct=args.data_pct,
             seed=args.seed,
             cache=args.cache
         )
