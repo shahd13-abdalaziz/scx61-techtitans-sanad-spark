@@ -15,7 +15,7 @@ make test                     # tests
 make down
 ```
 
-## Extension: how the number of partitions affects throughput
+## Our extension: how the number of partitions affects throughput
 
 **Question:** why does the partition count change Spark's performance, and is there a best value?
 
