@@ -1,8 +1,21 @@
-# SANAD Arabic News Classification at Scale with Spark MLlib
+# SANAD: Arabic News Classification at Scale with Spark MLlib
 
-**Team:** Tech Titans, SCx61 Distributed Computing, BFCAI Benha University, Fall 2026
+**Pitch:** A distributed Arabic news classification system that uses Apache Spark MLlib to process large volumes of news articles efficiently.
 
-**The problem:** Can a news site classify a day's Arabic articles within a time budget, and with how many Spark workers?
+**Team: Tech Titans**
+
+- Shahd Abdelaziz — [@shahd13-abdalaziz](https://github.com/shahd13-abdalaziz)
+- Shrouq Hany — [@shrouq-hany163](https://github.com/shrouq-hany163)
+- Marwa Lotfy — [@Marwalotfy1](https://github.com/Marwalotfy1)
+- Mostafa Ashraff — [@mostafaashraff939-afk](https://github.com/mostafaashraff939-afk)
+- Mustafa Eldegwey — [@Mustafa-Eldegwey](https://github.com/Mustafa-Eldegwey)
+- Malak Samy — [@MalakSamy23](https://github.com/MalakSamy23)
+
+**Course:** SCx61 Distributed Computing, BFCAI Benha University, Fall 2026.
+
+## Problem
+
+News websites receive thousands of Arabic articles every day, making fast and accurate classification a challenging task. Processing all articles on a single machine may take too much time as the dataset grows. SANAD explores how distributed processing with Apache Spark can improve classification throughput. The project evaluates the effect of dataset size, number of workers, and caching on performance.
 
 
 ## Quick start
