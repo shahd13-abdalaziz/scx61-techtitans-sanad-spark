@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD - project dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">SANAD</span>
+    <div class="brandtext">
+      <strong>Arabic news classification on a Spark cluster</strong>
+      <span>Tech Titans &middot; SCx61 Distributed Computing &middot; BFCAI Benha</span>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="run">Run</button>
+    <button class="tab" data-tab="results">Results</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ------------------------------------------------------------ overview -->
+  <section class="panel is-active" id="panel-overview">
+    <div class="grid two">
+      <div class="card">
+        <h2>What this system does</h2>
+        <ol class="points">
+          <li><strong>Task.</strong> Classify Arabic news articles into 7 categories (Culture, Finance, Medical, Politics, Religion, Sports, Tech) from the SANAD Khaleej set: 45,500 articles, balanced 6,500 per category.</li>
+          <li><strong>Cluster.</strong> One Docker Compose stack with a Spark master and two workers (1 core, 2 GB each). The same repo is mounted into every container, so the code the browser runs is the code in this repository.</li>
+          <li><strong>Comparison.</strong> A single-process scikit-learn baseline (TF-IDF + Logistic Regression) against the Spark MLlib pipeline, on the same 80/20 split with seed 42, measured at 25%, 50% and 100% of the data with 1 and 2 workers, 3 runs each, median reported.</li>
+          <li><strong>Extension.</strong> How the partition count changes throughput (2, 4, 8, 16 partitions, one warm-up plus three measured runs), plus a fault-tolerance test that kills a worker in the middle of a job and checks the evidence that the job survived.</li>
+        </ol>
+        <p class="note">Every button on the <b>Run</b> tab calls a target in the project <code>Makefile</code>. This page adds no pipeline code of its own: it starts <code>make &lt;target&gt;</code>, streams the output, and reads the CSV and TXT files the pipeline writes.</p>
+      </div>
+
+      <div class="card">
+        <h2>Architecture</h2>
+        {% if has_arch %}
+        <a class="figure capped" href="/docs/architecture.jpg" target="_blank" rel="noopener">
+          <img src="/docs/architecture.jpg" alt="System architecture diagram">
+        </a>
+        <p class="caption">docs/architecture.jpg &middot; <a href="/docs/architecture.jpg" target="_blank" rel="noopener">open full size</a></p>
+        {% else %}
+        <div class="empty">docs/architecture.jpg is missing from the repo.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Team and owned parts</h2>
+      {% if team %}
+      <table class="table compact">
+        <thead><tr><th>Member</th><th>Owned parts</th></tr></thead>
+        <tbody>
+        {% for member in team %}
+          <tr>
+            <td>{% if member.url %}<a href="{{ member.url }}" target="_blank" rel="noopener">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}</td>
+            <td>{{ member.parts }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="caption">Read from CONTRIBUTIONS.md in the repository.</p>
+      {% else %}
+      <div class="empty">CONTRIBUTIONS.md was not found.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ run -->
+  <section class="panel" id="panel-run">
+    <div class="card">
+      <div class="cardhead">
+        <h2>Run the project</h2>
+        <span class="pill" id="status-pill" data-state="idle">idle</span>
+      </div>
+      <p class="note">Each button runs the matching Makefile target from <code>{{ repo_name }}/</code>. Only one run at a time; the output streams below as it is produced.</p>
+
+      <div class="options">
+        <span class="options-label">Benchmark options (optional)</span>
+        <label>DATA_DIR <input id="opt-data-dir" type="text" placeholder="data/raw/Khaleej" autocomplete="off"></label>
+        <label>WORKERS <input id="opt-workers" type="text" placeholder="1 2" autocomplete="off" size="6"></label>
+        <label>RUNS <input id="opt-runs" type="text" placeholder="3" autocomplete="off" size="4"></label>
+        <span class="options-hint">Applied to Benchmarks only. Blank means the Makefile defaults. For a quick smoke test: <code>data/sample</code>, 1 run.</span>
+      </div>
+
+      {% for group in groups_order %}
+      {% set items = targets | selectattr("group", "equalto", group) | list %}
+      {% if items %}
+      <div class="targetgroup">
+        <h3>{{ group }}</h3>
+        <div class="targets">
+          {% if group == "Cluster" %}
+          <div class="target">
+            <div class="targethead"><span class="tname">{{ env_check.label }}</span></div>
+            <code class="cmd">{{ env_check.command }}</code>
+            <p>{{ env_check.desc }}</p>
+            <div class="targetfoot"><span class="hint">{{ env_check.hint }}</span>
+              <button class="run" data-target="{{ env_check.key }}">Run</button></div>
+          </div>
+          {% endif %}
+          {% for target in items %}
+          <div class="target">
+            <div class="targethead"><span class="tname">{{ target.label }}</span></div>
+            <code class="cmd">{{ target.command }}</code>
+            <p>{{ target.desc }}</p>
+            <div class="targetfoot">
+              <span class="hint">{{ target.hint if target.hint else "" }}</span>
+              <button class="run" data-target="{{ target.key }}">Run</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="card console-card">
+      <div class="cardhead">
+        <h2>Output</h2>
+        <div class="console-tools">
+          <span class="meta" id="job-meta">no run yet</span>
+          <button class="ghost" id="stop-btn" disabled>Stop</button>
+          <button class="ghost" id="clear-btn">Clear</button>
+        </div>
+      </div>
+      <pre class="console" id="console"><span class="console-idle">Press Run on a target above. The command, its output and its exit code appear here.</span></pre>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ results -->
+  <section class="panel" id="panel-results">
+    <div class="card">
+      <div class="cardhead">
+        <h2>Scaling benchmark</h2>
+        <span class="results-meta"><span class="meta">source: {{ benchmarks.path }}{% if benchmarks.modified %} &middot; updated {{ benchmarks.modified }}{% endif %}</span><button class="ghost" id="refresh-results" onclick="location.reload()">Refresh</button></span>
+      </div>
+
+      {% if benchmarks.groups %}
+        <div class="grid two wide-left">
+          <div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Data</th><th>Workers</th><th>Runs</th>
+                  <th>Mean time (s)</th><th>Articles / s</th><th>Speedup</th><th>Efficiency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for g in benchmarks.groups %}
+                <tr>
+                  <td>{{ "%g"|format(g.data_pct) }}%</td>
+                  <td>{{ g.workers }}</td>
+                  <td>{{ g.runs }}</td>
+                  <td>{{ "%.2f"|format(g.mean_time) }}</td>
+                  <td>{% if g.mean_tput %}{{ "%.0f"|format(g.mean_tput) }}{% else %}&ndash;{% endif %}</td>
+                  <td>{% if g.speedup %}{{ "%.2f"|format(g.speedup) }}x{% else %}&ndash;{% endif %}</td>
+                  <td>{% if g.efficiency %}{{ "%.0f"|format(g.efficiency * 100) }}%{% else %}&ndash;{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <p class="caption">{{ benchmarks.rows }} row(s) in the CSV, averaged per (data size, workers). Speedup is T(1 worker) / T(N workers) on the same data size; efficiency is speedup / N.{% if benchmarks.message %} {{ benchmarks.message }}{% endif %}</p>
+          </div>
+          <div>
+            <div class="chartwrap">
+              <div class="chart-title">Speedup by data size <span class="chart-key"><i class="k1"></i>1 worker <i class="k2"></i>2 workers <i class="k3"></i>ideal 2x</span></div>
+              <svg id="speedup-chart" viewBox="0 0 620 260" role="img" aria-label="Speedup chart"></svg>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty">
+          <strong>No benchmark run recorded yet.</strong>
+          <p>{{ benchmarks.message }}</p>
+          <p class="dim">Run <code>make bench</code> (or the Benchmarks button) and this page fills in from the file it writes. Nothing here is estimated or filled in by hand.</p>
+          {% if benchmarks.header_line %}<p class="dim">Current file header: <code>{{ benchmarks.header_line }}</code></p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if has_speedup %}
+      <div class="plot">
+        <div class="chart-title">docs/speedup.png, written by benchmarks/plot_results.py</div>
+        <a class="figure" href="/docs/speedup.png" target="_blank" rel="noopener"><img src="/docs/speedup.png" alt="Speedup and efficiency plot"></a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <div class="cardhead">
+          <h2>Partition experiment</h2>
+          <span class="meta">source: {{ partitions.path }}{% if partitions.modified %} &middot; updated {{ partitions.modified }}{% endif %}</span>
+        </div>
+        {% if partitions.rows %}
+        <div class="scroll">
+          <table class="table">
+            <thead><tr>{% for h in partitions.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in partitions.rows %}
+              <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="caption">Median per partition count, as written by the experiment. Raw per-run values are in results/partitions_runs.csv.</p>
+        {% else %}
+        <div class="empty">
+          <strong>No partition run recorded yet.</strong>
+          <p>{{ partitions.message }}</p>
+          <p class="dim">Run <code>make partitions</code> and the table appears here.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h2>Fault tolerance</h2>
+          <span class="meta">source: {{ fault.path }}{% if fault.modified %} &middot; updated {{ fault.modified }}{% endif %}</span>
+        </div>
+        {% if fault.text %}
+        <pre class="logbox">{{ fault.text }}</pre>
+        {% else %}
+        <div class="empty">
+          <strong>No fault-tolerance run recorded yet.</strong>
+          <p>results/fault_tolerance_summary.txt does not exist.</p>
+          <p class="dim">Run <code>make fault</code>. If the evidence is incomplete the script prints INCONCLUSIVE instead of a result, and that is what will appear here.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>{{ repo_name }} &middot; local dashboard, bound to 127.0.0.1</span>
+</footer>
+
+<script>
+window.__CHART__ = {{ chart|tojson }};
+window.__CURRENT__ = {{ (current|tojson) if current else "null" }};
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
