@@ -49,8 +49,13 @@ Linux / macOS / Docker:
 bash data/download.sh
 ```
 
-The automatic link lookup in `download.sh` is untested against the live site. If it fails, download
-`Khaleej.zip` from the Mendeley page and put it in `data/raw/`, then run the script again (it extracts it).
+**Tested on 2026-12-12:** the Mendeley API lookup in `download.sh` works (it returns the file link), but
+the file download itself is blocked for `curl` by Cloudflare (a "Just a moment..." page, HTTP 403).
+So the automatic download does **not** work; the supported way is manual:
+
+1. Open https://data.mendeley.com/datasets/57zpx667y9/2 in a browser and download `Khaleej.zip` (66.8 MB).
+2. Put it in `data/raw/`.
+3. Run `bash data/download.sh`: it checks the file is a real zip, extracts it, and prints the article count per category.
 
 Windows (PowerShell, from the repo root):
 
@@ -69,6 +74,21 @@ Rebuild it with:
 
 ```bash
 python data/make_sample.py data/raw/Khaleej
+```
+
+## Fixed test list (shared by serial and Spark)
+
+`data/splits/test_files.txt`: the 9,100 test articles (1,300 per category) of the stratified 80/20 split
+(`random_state=42`), one path per line relative to `data/raw/Khaleej` (for example `Culture/0204.txt`).
+Every other article is training data. Both the serial and the Spark pipelines evaluate on exactly this list,
+so the correctness comparison is on the same articles. Strip any trailing `\r` when reading it
+(Git may convert line endings on Windows).
+
+```bash
+# create it (once)
+python src/serial/train_classify.py --data-dir data/raw/Khaleej --write-test-list data/splits/test_files.txt
+# use it
+python src/serial/train_classify.py --data-dir data/raw/Khaleej --test-list data/splits/test_files.txt
 ```
 
 ## Serial baseline (reference numbers)
