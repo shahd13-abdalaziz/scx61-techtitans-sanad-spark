@@ -33,11 +33,20 @@ is_zip() {  # a real zip starts with the two bytes "PK"
   [ -f "$1" ] && [ "$(head -c 2 "$1")" = "PK" ]
 }
 
+report() {  # articles per category + total size
+  echo "[done] articles per category:"
+  for d in "${TARGET}"/*/; do
+    echo "  $(basename "${d}"): $(find "${d}" -type f | wc -l)"
+  done
+  du -sh "${TARGET}"
+}
+
 mkdir -p "${RAW_DIR}"
 
 # 1) Already extracted?
 if [ -d "${TARGET}" ] && [ -n "$(find "${TARGET}" -type f -name '*.txt' -print -quit)" ]; then
   echo "[skip] ${TARGET} already has articles"
+  report
   exit 0
 fi
 
@@ -87,8 +96,4 @@ else
 fi
 
 # 5) Report
-echo "[done] articles per category:"
-for d in "${TARGET}"/*/; do
-  echo "  $(basename "${d}"): $(find "${d}" -type f | wc -l)"
-done
-du -sh "${TARGET}"
+report
