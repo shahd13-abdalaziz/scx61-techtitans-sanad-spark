@@ -61,7 +61,7 @@ def build_pipeline():
         StringIndexer(inputCol="category", outputCol="label"),
         # split on anything that is not a letter (keeps Arabic letters intact)
         RegexTokenizer(inputCol="text", outputCol="tokens", pattern="[^\\p{L}]+", gaps=True),
-        HashingTF(inputCol="tokens", outputCol="tf", numFeatures=1 << 16),
+        HashingTF(inputCol="tokens", outputCol="tf", numFeatures=50_000),
         IDF(inputCol="tf", outputCol="features"),
         LogisticRegression(maxIter=20, featuresCol="features", labelCol="label"),
     ])
