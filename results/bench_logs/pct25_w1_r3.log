@@ -1,0 +1,147 @@
+26/12/14 16:34:58 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 16:34:58 INFO SparkContext: OS info Linux, 6.18.40.1-microsoft-standard-WSL2, amd64
+26/12/14 16:34:58 INFO SparkContext: Java version 17.0.21.1
+26/12/14 16:34:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 16:34:58 INFO ResourceUtils: ==============================================================
+26/12/14 16:34:58 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 16:34:58 INFO ResourceUtils: ==============================================================
+26/12/14 16:34:58 INFO SparkContext: Submitted application: SANAD-Distributed-Text-Classification
+26/12/14 16:34:58 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 16:34:58 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/14 16:34:58 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 16:34:58 INFO SecurityManager: Changing view acls to: root
+26/12/14 16:34:58 INFO SecurityManager: Changing modify acls to: root
+26/12/14 16:34:58 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 16:34:58 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 16:34:58 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 16:34:58 INFO Utils: Successfully started service 'sparkDriver' on port 36757.
+26/12/14 16:34:58 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 16:34:58 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 16:34:58 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 16:34:58 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 16:34:58 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 16:34:58 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-6793b7f2-6d36-4595-8a6c-a2697f62ff4b
+26/12/14 16:34:58 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/14 16:34:58 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 16:34:58 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/14 16:34:58 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 16:34:58 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://master:7077...
+26/12/14 16:34:58 INFO TransportClientFactory: Successfully created connection to master/172.21.0.2:7077 after 19 ms (0 ms spent in bootstraps)
+26/12/14 16:34:59 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261214163459-0002
+26/12/14 16:34:59 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214163459-0002/0 on worker-20261214162838-172.21.0.4-35055 (172.21.0.4:35055) with 1 core(s)
+26/12/14 16:34:59 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214163459-0002/0 on hostPort 172.21.0.4:35055 with 1 core(s), 1024.0 MiB RAM
+26/12/14 16:34:59 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42863.
+26/12/14 16:34:59 INFO NettyBlockTransferService: Server created on 1a31964f5eaa:42863
+26/12/14 16:34:59 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 16:34:59 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 1a31964f5eaa, 42863, None)
+26/12/14 16:34:59 INFO BlockManagerMasterEndpoint: Registering block manager 1a31964f5eaa:42863 with 434.4 MiB RAM, BlockManagerId(driver, 1a31964f5eaa, 42863, None)
+26/12/14 16:34:59 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 1a31964f5eaa, 42863, None)
+26/12/14 16:34:59 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 1a31964f5eaa, 42863, None)
+26/12/14 16:34:59 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214163459-0002/0 is now RUNNING
+26/12/14 16:34:59 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+
+========== SANAD SPARK PIPELINE ==========
+
+Total articles: 11375
+Data loading time: 36.56 seconds
+Training articles: 9100
+Testing articles: 2275
+
+Training Spark ML pipeline...
+Training time: 101.55 seconds
+
+========== DEBUG INFORMATION ==========
+
+Label mapping:
+0 -> Culture
+1 -> Finance
+2 -> Medical
+3 -> Politics
+4 -> Religion
+5 -> Sports
+6 -> Tech
+
+Prediction distribution:
++--------------+-----+
+|predictedLabel|count|
++--------------+-----+
+|Culture       |309  |
+|Finance       |304  |
+|Medical       |332  |
+|Politics      |334  |
+|Religion      |327  |
+|Sports        |325  |
+|Tech          |344  |
++--------------+-----+
+
+
+Actual vs Predicted:
++--------+--------------+-----+
+|label   |predictedLabel|count|
++--------+--------------+-----+
+|Culture |Culture       |295  |
+|Culture |Politics      |4    |
+|Culture |Religion      |25   |
+|Culture |Tech          |1    |
+|Finance |Finance       |299  |
+|Finance |Medical       |3    |
+|Finance |Politics      |2    |
+|Finance |Tech          |21   |
+|Medical |Culture       |1    |
+|Medical |Medical       |317  |
+|Medical |Politics      |3    |
+|Medical |Sports        |1    |
+|Medical |Tech          |3    |
+|Politics|Culture       |2    |
+|Politics|Finance       |3    |
+|Politics|Medical       |2    |
+|Politics|Politics      |316  |
+|Politics|Religion      |1    |
+|Politics|Sports        |1    |
+|Religion|Culture       |9    |
+|Religion|Medical       |7    |
+|Religion|Politics      |6    |
+|Religion|Religion      |301  |
+|Religion|Tech          |2    |
+|Sports  |Politics      |2    |
+|Sports  |Sports        |322  |
+|Sports  |Tech          |1    |
+|Tech    |Culture       |2    |
+|Tech    |Finance       |2    |
+|Tech    |Medical       |3    |
+|Tech    |Politics      |1    |
+|Tech    |Sports        |1    |
+|Tech    |Tech          |316  |
++--------+--------------+-----+
+
+
+========== RESULTS ==========
+Predictions evaluated: 2275
+Accuracy: 0.9521
+Precision: 0.9527
+Recall: 0.9521
+F1 Score: 0.9520
+
+========== PERFORMANCE ==========
+Data loading time: 36.56 seconds
+Training time: 101.55 seconds
+Classification time: 15.11 seconds
+Throughput: 150.57 articles/second
++-------+------------+----------+--------------+
+|label  |indexedLabel|prediction|predictedLabel|
++-------+------------+----------+--------------+
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |3.0       |Politics      |
+|Culture|0.0         |4.0       |Religion      |
+|Culture|0.0         |0.0       |Culture       |
++-------+------------+----------+--------------+
+only showing top 10 rows
+
+
+Pipeline completed successfully.

@@ -19,6 +19,8 @@ DATA_PCTS="${DATA_PCTS:-25 50 100}"
 RESULTS_CSV="${RESULTS_CSV:-benchmarks/results.csv}"
 LOG_DIR="${LOG_DIR:-results/bench_logs}"
 WORKER_TIMEOUT="${WORKER_TIMEOUT:-60}"
+DRIVER_MEMORY="${DRIVER_MEMORY:-2g}"
+RESUME="${RESUME:-1}"
 DC="docker compose"
 
 if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
@@ -113,11 +115,39 @@ configure_workers() {
   echo "[cluster] Active workers confirmed: $(alive_worker_count) ALIVE"
 }
 
+has_recorded_run() {
+  local pct="$1"
+  local workers="$2"
+  local run="$3"
+  grep -Eq "^${pct},${workers},${run},[^,]+,[^,]+$" "$RESULTS_CSV"
+}
+
+next_log_path() {
+  local base="${LOG_DIR}/pct${1}_w${2}_r${3}"
+  local candidate="${base}.log"
+  if [ ! -e "$candidate" ]; then
+    printf '%s' "$candidate"
+    return
+  fi
+  local attempt=2
+  while [ -e "${base}_attempt${attempt}.log" ]; do
+    attempt=$((attempt + 1))
+  done
+  printf '%s' "${base}_attempt${attempt}.log"
+}
+
 mkdir -p "$(dirname "$RESULTS_CSV")" "$LOG_DIR"
-printf 'data_pct,workers,run,time_s,articles_per_sec\n' > "$RESULTS_CSV"
-echo "[init] Wrote header to $RESULTS_CSV"
+EXPECTED_HEADER="data_pct,workers,run,time_s,articles_per_sec"
+if [ "$RESUME" = "1" ] && [ -s "$RESULTS_CSV" ] && [ "$(head -n1 "$RESULTS_CSV" | tr -d '\r')" = "$EXPECTED_HEADER" ]; then
+  existing_count="$(tail -n +2 "$RESULTS_CSV" | grep -c '[^[:space:]]' || true)"
+  echo "[init] Resuming with existing $RESULTS_CSV (${existing_count} recorded row(s) preserved)"
+else
+  printf '%s\n' "$EXPECTED_HEADER" > "$RESULTS_CSV"
+  echo "[init] Wrote header to $RESULTS_CSV"
+fi
 
 TOTAL_RUNS=0
+SKIPPED_RUNS=0
 SUCCEEDED_RUNS=0
 FAILED_RUNS=0
 
@@ -127,17 +157,45 @@ for workers in $WORKERS_LIST; do
     exit 1
   fi
 
+  need_worker_runs=0
+  for pct in $DATA_PCTS; do
+    for run in $(seq 1 "$RUNS"); do
+      if ! has_recorded_run "$pct" "$workers" "$run"; then
+        need_worker_runs=1
+        break 2
+      fi
+    done
+  done
+
+  if [ "$need_worker_runs" -eq 0 ]; then
+    echo "[skip] All requested runs for workers=${workers} are already recorded in $RESULTS_CSV"
+    for pct in $DATA_PCTS; do
+      for run in $(seq 1 "$RUNS"); do
+        TOTAL_RUNS=$((TOTAL_RUNS + 1))
+        SKIPPED_RUNS=$((SKIPPED_RUNS + 1))
+      done
+    done
+    continue
+  fi
+
   configure_workers "$workers"
 
   for pct in $DATA_PCTS; do
     for run in $(seq 1 "$RUNS"); do
       TOTAL_RUNS=$((TOTAL_RUNS + 1))
-      run_log="${LOG_DIR}/pct${pct}_w${workers}_r${run}.log"
-      echo "[run] data_pct=${pct}% workers=${workers} run=${run}/${RUNS} ..."
+      if has_recorded_run "$pct" "$workers" "$run"; then
+        SKIPPED_RUNS=$((SKIPPED_RUNS + 1))
+        echo "[skip] data_pct=${pct}% workers=${workers} run=${run}/${RUNS} already recorded in $RESULTS_CSV"
+        continue
+      fi
+
+      run_log="$(next_log_path "$pct" "$workers" "$run")"
+      echo "[run] data_pct=${pct}% workers=${workers} run=${run}/${RUNS} (driver_memory=${DRIVER_MEMORY}) ..."
 
       t_start="$($PY -c 'import time; print(f"{time.time():.6f}")')"
       if $DC exec -T master spark-submit \
           --master spark://master:7077 \
+          --driver-memory "$DRIVER_MEMORY" \
           --total-executor-cores "$workers" \
           --executor-cores 1 \
           src/distributed/train_classify.py \
@@ -183,17 +241,17 @@ print(f'{dt:.4f},{n / dt:.2f}')
       articles_per_sec="${metrics##*,}"
       printf '%s,%s,%s,%s,%s\n' "$pct" "$workers" "$run" "$time_s" "$articles_per_sec" >> "$RESULTS_CSV"
       SUCCEEDED_RUNS=$((SUCCEEDED_RUNS + 1))
-      echo "[ok]   data_pct=${pct}% workers=${workers} run=${run}: articles=${total_articles}, time=${time_s}s, throughput=${articles_per_sec} articles/s"
+      echo "[ok]   data_pct=${pct}% workers=${workers} run=${run}: articles=${total_articles}, time=${time_s}s, throughput=${articles_per_sec} articles/s (log: $run_log)"
     done
   done
 done
 
 echo ""
-echo "[summary] Total: ${TOTAL_RUNS} | Succeeded: ${SUCCEEDED_RUNS} | Failed: ${FAILED_RUNS}"
+echo "[summary] Total: ${TOTAL_RUNS} | Skipped: ${SKIPPED_RUNS} | Succeeded: ${SUCCEEDED_RUNS} | Failed: ${FAILED_RUNS}"
 echo "[summary] Results written to ${RESULTS_CSV}"
 
-if [ "$SUCCEEDED_RUNS" -eq 0 ]; then
-  echo "[error] No benchmark runs succeeded." >&2
+if [ "$((SKIPPED_RUNS + SUCCEEDED_RUNS))" -eq 0 ] || [ "$SUCCEEDED_RUNS" -eq 0 -a "$FAILED_RUNS" -gt 0 ]; then
+  echo "[error] Benchmark run failed." >&2
   exit 1
 fi
 

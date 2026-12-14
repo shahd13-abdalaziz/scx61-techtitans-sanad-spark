@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Plot Spark scaling speedup and parallel efficiency from benchmark results.
 
-Reads benchmarks/results.csv, averages valid runs per (data_pct, workers),
+Reads benchmarks/results.csv, takes the median of valid runs per (data_pct, workers),
 computes speedup = T(1) / T(N) and efficiency = speedup / N, and writes the
 figure to docs/speedup.png.
 """
 import argparse
 import csv
 import math
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -82,19 +83,19 @@ def load_results(csv_path: Path):
 
 
 def compute_metrics(rows):
-    """Aggregate average runtime, throughput, speedup, and efficiency per data_pct and workers."""
+    """Aggregate median runtime, median throughput, speedup, and efficiency per data_pct and workers."""
     grouped = defaultdict(list)
     for row in rows:
         grouped[(row["data_pct"], row["workers"])].append(row)
 
     by_pct = defaultdict(dict)
     for (data_pct, workers), group in grouped.items():
-        avg_time = sum(r["time_s"] for r in group) / len(group)
-        avg_tput = sum(r["articles_per_sec"] for r in group) / len(group)
+        med_time = statistics.median(r["time_s"] for r in group)
+        med_tput = statistics.median(r["articles_per_sec"] for r in group)
         by_pct[data_pct][workers] = {
             "n_runs": len(group),
-            "avg_time_s": avg_time,
-            "avg_articles_per_sec": avg_tput,
+            "median_time_s": med_time,
+            "median_articles_per_sec": med_tput,
             "speedup": None,
             "efficiency": None,
         }
@@ -109,9 +110,9 @@ def compute_metrics(rows):
             )
             continue
 
-        baseline_t1 = worker_map[1]["avg_time_s"]
+        baseline_t1 = worker_map[1]["median_time_s"]
         for workers, stats in worker_map.items():
-            speedup = baseline_t1 / stats["avg_time_s"]
+            speedup = baseline_t1 / stats["median_time_s"]
             stats["speedup"] = speedup
             stats["efficiency"] = speedup / workers
 
@@ -121,8 +122,8 @@ def compute_metrics(rows):
 def print_summary(metrics_by_pct):
     """Print an aligned summary table of aggregated benchmark metrics."""
     print(
-        f"{'data_pct':>8}  {'workers':>7}  {'runs':>4}  {'avg_time_s':>10}  "
-        f"{'avg_art/s':>10}  {'speedup':>8}  {'efficiency':>10}"
+        f"{'data_pct':>8}  {'workers':>7}  {'runs':>4}  {'med_time_s':>10}  "
+        f"{'med_art/s':>10}  {'speedup':>8}  {'efficiency':>10}"
     )
     print("-" * 70)
     for data_pct, worker_map in metrics_by_pct.items():
@@ -132,7 +133,7 @@ def print_summary(metrics_by_pct):
             ef = f"{s['efficiency']:.3f}" if s["efficiency"] is not None else "N/A"
             print(
                 f"{str(data_pct) + '%':>8}  {workers:>7}  {s['n_runs']:>4}  "
-                f"{s['avg_time_s']:>10.4f}  {s['avg_articles_per_sec']:>10.2f}  "
+                f"{s['median_time_s']:>10.4f}  {s['median_articles_per_sec']:>10.2f}  "
                 f"{sp:>8}  {ef:>10}"
             )
 

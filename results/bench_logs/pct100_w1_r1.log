@@ -1,0 +1,145 @@
+26/12/14 16:50:49 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 16:50:49 INFO SparkContext: OS info Linux, 6.18.40.1-microsoft-standard-WSL2, amd64
+26/12/14 16:50:49 INFO SparkContext: Java version 17.0.21.1
+26/12/14 16:50:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 16:50:49 INFO ResourceUtils: ==============================================================
+26/12/14 16:50:49 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 16:50:49 INFO ResourceUtils: ==============================================================
+26/12/14 16:50:49 INFO SparkContext: Submitted application: SANAD-Distributed-Text-Classification
+26/12/14 16:50:49 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 16:50:49 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/14 16:50:49 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 16:50:49 INFO SecurityManager: Changing view acls to: root
+26/12/14 16:50:49 INFO SecurityManager: Changing modify acls to: root
+26/12/14 16:50:49 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 16:50:49 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 16:50:49 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 16:50:49 INFO Utils: Successfully started service 'sparkDriver' on port 35007.
+26/12/14 16:50:49 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 16:50:49 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 16:50:49 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 16:50:49 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 16:50:49 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 16:50:49 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-b3531ed7-9448-4595-84bf-cbb5784daf2e
+26/12/14 16:50:49 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/14 16:50:49 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 16:50:49 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/14 16:50:49 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 16:50:49 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://master:7077...
+26/12/14 16:50:49 INFO TransportClientFactory: Successfully created connection to master/172.21.0.2:7077 after 18 ms (0 ms spent in bootstraps)
+26/12/14 16:50:49 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261214165049-0006
+26/12/14 16:50:49 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214165049-0006/0 on worker-20261214162838-172.21.0.4-35055 (172.21.0.4:35055) with 1 core(s)
+26/12/14 16:50:49 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214165049-0006/0 on hostPort 172.21.0.4:35055 with 1 core(s), 1024.0 MiB RAM
+26/12/14 16:50:49 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34005.
+26/12/14 16:50:49 INFO NettyBlockTransferService: Server created on 1a31964f5eaa:34005
+26/12/14 16:50:49 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 16:50:49 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 1a31964f5eaa, 34005, None)
+26/12/14 16:50:49 INFO BlockManagerMasterEndpoint: Registering block manager 1a31964f5eaa:34005 with 434.4 MiB RAM, BlockManagerId(driver, 1a31964f5eaa, 34005, None)
+26/12/14 16:50:49 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 1a31964f5eaa, 34005, None)
+26/12/14 16:50:49 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 1a31964f5eaa, 34005, None)
+26/12/14 16:50:49 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214165049-0006/0 is now RUNNING
+26/12/14 16:50:50 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+
+========== SANAD SPARK PIPELINE ==========
+
+Total articles: 45500
+Data loading time: 137.86 seconds
+Training articles: 36400
+Testing articles: 9100
+
+Training Spark ML pipeline...
+Training time: 270.47 seconds
+
+========== DEBUG INFORMATION ==========
+
+Label mapping:
+0 -> Culture
+1 -> Finance
+2 -> Medical
+3 -> Politics
+4 -> Religion
+5 -> Sports
+6 -> Tech
+
+Prediction distribution:
++--------------+-----+
+|predictedLabel|count|
++--------------+-----+
+|Culture       |1273 |
+|Finance       |1202 |
+|Medical       |1352 |
+|Politics      |1355 |
+|Religion      |1271 |
+|Sports        |1294 |
+|Tech          |1353 |
++--------------+-----+
+
+
+Actual vs Predicted:
+26/12/14 16:58:01 ERROR Inbox: An error happened while processing message in the inbox for CoarseGrainedScheduler
+java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.Arrays.copyOf(Arrays.java:3537)
+	at java.base/java.io.ByteArrayOutputStream.ensureCapacity(ByteArrayOutputStream.java:100)
+	at java.base/java.io.ByteArrayOutputStream.write(ByteArrayOutputStream.java:130)
+	at org.apache.spark.util.ByteBufferOutputStream.write(ByteBufferOutputStream.scala:41)
+	at java.base/java.io.DataOutputStream.write(DataOutputStream.java:112)
+	at java.base/java.io.ObjectOutputStream$BlockDataOutputStream.writeBlockHeader(ObjectOutputStream.java:1903)
+	at java.base/java.io.ObjectOutputStream$BlockDataOutputStream.write(ObjectOutputStream.java:1861)
+	at java.base/java.io.ObjectOutputStream.write(ObjectOutputStream.java:714)
+	at java.base/java.nio.channels.Channels$WritableByteChannelImpl.write(Channels.java:463)
+	at org.apache.spark.util.SerializableBuffer.$anonfun$writeObject$1(SerializableBuffer.scala:49)
+	at org.apache.spark.util.SerializableBuffer$$Lambda$2465/0x00007d1b90c55bc8.apply(Unknown Source)
+	at org.apache.spark.util.SparkErrorUtils.tryOrIOException(SparkErrorUtils.scala:35)
+	at org.apache.spark.util.SparkErrorUtils.tryOrIOException$(SparkErrorUtils.scala:33)
+	at org.apache.spark.util.Utils$.tryOrIOException(Utils.scala:94)
+	at org.apache.spark.util.SerializableBuffer.writeObject(SerializableBuffer.scala:47)
+	at jdk.internal.reflect.GeneratedMethodAccessor33.invoke(Unknown Source)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.io.ObjectStreamClass.invokeWriteObject(ObjectStreamClass.java:1070)
+	at java.base/java.io.ObjectOutputStream.writeSerialData(ObjectOutputStream.java:1516)
+	at java.base/java.io.ObjectOutputStream.writeOrdinaryObject(ObjectOutputStream.java:1438)
+	at java.base/java.io.ObjectOutputStream.writeObject0(ObjectOutputStream.java:1181)
+	at java.base/java.io.ObjectOutputStream.defaultWriteFields(ObjectOutputStream.java:1572)
+	at java.base/java.io.ObjectOutputStream.writeSerialData(ObjectOutputStream.java:1529)
+	at java.base/java.io.ObjectOutputStream.writeOrdinaryObject(ObjectOutputStream.java:1438)
+	at java.base/java.io.ObjectOutputStream.writeObject0(ObjectOutputStream.java:1181)
+	at java.base/java.io.ObjectOutputStream.writeObject(ObjectOutputStream.java:350)
+	at org.apache.spark.serializer.JavaSerializationStream.writeObject(JavaSerializer.scala:46)
+	at org.apache.spark.rpc.netty.RequestMessage.serialize(NettyRpcEnv.scala:600)
+	at org.apache.spark.rpc.netty.NettyRpcEnv.send(NettyRpcEnv.scala:199)
+	at org.apache.spark.rpc.netty.NettyRpcEndpointRef.send(NettyRpcEnv.scala:563)
+	at org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend$DriverEndpoint.$anonfun$launchTasks$1(CoarseGrainedSchedulerBackend.scala:443)
+Exception in thread "dispatcher-CoarseGrainedScheduler" java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.Arrays.copyOf(Arrays.java:3537)
+	at java.base/java.io.ByteArrayOutputStream.ensureCapacity(ByteArrayOutputStream.java:100)
+	at java.base/java.io.ByteArrayOutputStream.write(ByteArrayOutputStream.java:130)
+	at org.apache.spark.util.ByteBufferOutputStream.write(ByteBufferOutputStream.scala:41)
+	at java.base/java.io.DataOutputStream.write(DataOutputStream.java:112)
+	at java.base/java.io.ObjectOutputStream$BlockDataOutputStream.writeBlockHeader(ObjectOutputStream.java:1903)
+	at java.base/java.io.ObjectOutputStream$BlockDataOutputStream.write(ObjectOutputStream.java:1861)
+	at java.base/java.io.ObjectOutputStream.write(ObjectOutputStream.java:714)
+	at java.base/java.nio.channels.Channels$WritableByteChannelImpl.write(Channels.java:463)
+	at org.apache.spark.util.SerializableBuffer.$anonfun$writeObject$1(SerializableBuffer.scala:49)
+	at org.apache.spark.util.SerializableBuffer$$Lambda$2465/0x00007d1b90c55bc8.apply(Unknown Source)
+	at org.apache.spark.util.SparkErrorUtils.tryOrIOException(SparkErrorUtils.scala:35)
+	at org.apache.spark.util.SparkErrorUtils.tryOrIOException$(SparkErrorUtils.scala:33)
+	at org.apache.spark.util.Utils$.tryOrIOException(Utils.scala:94)
+	at org.apache.spark.util.SerializableBuffer.writeObject(SerializableBuffer.scala:47)
+	at jdk.internal.reflect.GeneratedMethodAccessor33.invoke(Unknown Source)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.io.ObjectStreamClass.invokeWriteObject(ObjectStreamClass.java:1070)
+	at java.base/java.io.ObjectOutputStream.writeSerialData(ObjectOutputStream.java:1516)
+	at java.base/java.io.ObjectOutputStream.writeOrdinaryObject(ObjectOutputStream.java:1438)
+	at java.base/java.io.ObjectOutputStream.writeObject0(ObjectOutputStream.java:1181)
+	at java.base/java.io.ObjectOutputStream.defaultWriteFields(ObjectOutputStream.java:1572)
+	at java.base/java.io.ObjectOutputStream.writeSerialData(ObjectOutputStream.java:1529)
+	at java.base/java.io.ObjectOutputStream.writeOrdinaryObject(ObjectOutputStream.java:1438)
+	at java.base/java.io.ObjectOutputStream.writeObject0(ObjectOutputStream.java:1181)
+	at java.base/java.io.ObjectOutputStream.writeObject(ObjectOutputStream.java:350)
+	at org.apache.spark.serializer.JavaSerializationStream.writeObject(JavaSerializer.scala:46)
+	at org.apache.spark.rpc.netty.RequestMessage.serialize(NettyRpcEnv.scala:600)
+	at org.apache.spark.rpc.netty.NettyRpcEnv.send(NettyRpcEnv.scala:199)
+	at org.apache.spark.rpc.netty.NettyRpcEndpointRef.send(NettyRpcEnv.scala:563)
+	at org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend$DriverEndpoint.$anonfun$launchTasks$1(CoarseGrainedSchedulerBackend.scala:443)

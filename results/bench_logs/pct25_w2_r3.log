@@ -1,0 +1,192 @@
+26/12/14 20:30:26 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 20:30:26 INFO SparkContext: OS info Linux, 6.18.40.1-microsoft-standard-WSL2, amd64
+26/12/14 20:30:26 INFO SparkContext: Java version 17.0.21.1
+26/12/14 20:30:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 20:30:26 INFO ResourceUtils: ==============================================================
+26/12/14 20:30:26 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 20:30:26 INFO ResourceUtils: ==============================================================
+26/12/14 20:30:26 INFO SparkContext: Submitted application: SANAD-Distributed-Text-Classification
+26/12/14 20:30:26 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 20:30:26 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/14 20:30:26 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 20:30:26 INFO SecurityManager: Changing view acls to: root
+26/12/14 20:30:26 INFO SecurityManager: Changing modify acls to: root
+26/12/14 20:30:26 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 20:30:26 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 20:30:26 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 20:30:26 INFO Utils: Successfully started service 'sparkDriver' on port 44777.
+26/12/14 20:30:26 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 20:30:26 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 20:30:26 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 20:30:26 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 20:30:26 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 20:30:26 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-5270895b-5b5a-425f-81b6-482a73f684ef
+26/12/14 20:30:26 INFO MemoryStore: MemoryStore started with capacity 1048.8 MiB
+26/12/14 20:30:26 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 20:30:26 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/14 20:30:26 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 20:30:26 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://master:7077...
+26/12/14 20:30:26 INFO TransportClientFactory: Successfully created connection to master/172.21.0.2:7077 after 19 ms (0 ms spent in bootstraps)
+26/12/14 20:30:26 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261214203026-0012
+26/12/14 20:30:26 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214203026-0012/0 on worker-20261214162838-172.21.0.4-35055 (172.21.0.4:35055) with 1 core(s)
+26/12/14 20:30:26 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214203026-0012/0 on hostPort 172.21.0.4:35055 with 1 core(s), 1024.0 MiB RAM
+26/12/14 20:30:26 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214203026-0012/1 on worker-20261214202413-172.21.0.3-44611 (172.21.0.3:44611) with 1 core(s)
+26/12/14 20:30:26 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214203026-0012/1 on hostPort 172.21.0.3:44611 with 1 core(s), 1024.0 MiB RAM
+26/12/14 20:30:26 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 39331.
+26/12/14 20:30:26 INFO NettyBlockTransferService: Server created on 1a31964f5eaa:39331
+26/12/14 20:30:26 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 20:30:26 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 1a31964f5eaa, 39331, None)
+26/12/14 20:30:26 INFO BlockManagerMasterEndpoint: Registering block manager 1a31964f5eaa:39331 with 1048.8 MiB RAM, BlockManagerId(driver, 1a31964f5eaa, 39331, None)
+26/12/14 20:30:26 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 1a31964f5eaa, 39331, None)
+26/12/14 20:30:26 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 1a31964f5eaa, 39331, None)
+26/12/14 20:30:26 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214203026-0012/1 is now RUNNING
+26/12/14 20:30:26 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214203026-0012/0 is now RUNNING
+26/12/14 20:30:27 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+
+========== SANAD SPARK PIPELINE ==========
+
+Total articles: 11375
+Data loading time: 38.68 seconds
+Training articles: 9100
+Testing articles: 2275
+
+Training Spark ML pipeline...
+26/12/14 20:31:40 ERROR ContextCleaner: Error cleaning broadcast 160
+org.apache.spark.SparkException: Exception thrown in awaitResult: 
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56)
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310)
+	at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75)
+	at org.apache.spark.storage.BlockManagerMaster.removeBroadcast(BlockManagerMaster.scala:222)
+	at org.apache.spark.broadcast.TorrentBroadcast$.unpersist(TorrentBroadcast.scala:395)
+	at org.apache.spark.broadcast.TorrentBroadcastFactory.unbroadcast(TorrentBroadcastFactory.scala:49)
+	at org.apache.spark.broadcast.BroadcastManager.unbroadcast(BroadcastManager.scala:82)
+	at org.apache.spark.ContextCleaner.doCleanupBroadcast(ContextCleaner.scala:256)
+	at org.apache.spark.ContextCleaner.$anonfun$keepCleaning$3(ContextCleaner.scala:204)
+	at org.apache.spark.ContextCleaner.$anonfun$keepCleaning$3$adapted(ContextCleaner.scala:195)
+	at scala.Option.foreach(Option.scala:407)
+	at org.apache.spark.ContextCleaner.$anonfun$keepCleaning$1(ContextCleaner.scala:195)
+	at org.apache.spark.util.Utils$.tryOrStopSparkContext(Utils.scala:1356)
+	at org.apache.spark.ContextCleaner.org$apache$spark$ContextCleaner$$keepCleaning(ContextCleaner.scala:189)
+	at org.apache.spark.ContextCleaner$$anon$1.run(ContextCleaner.scala:79)
+Caused by: org.apache.spark.SparkException: Block broadcast_160 does not exist
+	at org.apache.spark.errors.SparkCoreErrors$.blockDoesNotExistError(SparkCoreErrors.scala:318)
+	at org.apache.spark.storage.BlockInfoManager.blockInfo(BlockInfoManager.scala:269)
+	at org.apache.spark.storage.BlockInfoManager.removeBlock(BlockInfoManager.scala:547)
+	at org.apache.spark.storage.BlockManager.removeBlockInternal(BlockManager.scala:2091)
+	at org.apache.spark.storage.BlockManager.removeBlock(BlockManager.scala:2057)
+	at org.apache.spark.storage.BlockManager.$anonfun$removeBroadcast$3(BlockManager.scala:2029)
+	at org.apache.spark.storage.BlockManager.$anonfun$removeBroadcast$3$adapted(BlockManager.scala:2029)
+	at scala.collection.Iterator.foreach(Iterator.scala:943)
+	at scala.collection.Iterator.foreach$(Iterator.scala:943)
+	at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+	at org.apache.spark.storage.BlockManager.removeBroadcast(BlockManager.scala:2029)
+	at org.apache.spark.storage.BlockManagerStorageEndpoint$$anonfun$receiveAndReply$1.$anonfun$applyOrElse$4(BlockManagerStorageEndpoint.scala:69)
+	at scala.runtime.java8.JFunction0$mcI$sp.apply(JFunction0$mcI$sp.java:23)
+	at org.apache.spark.storage.BlockManagerStorageEndpoint.$anonfun$doAsync$1(BlockManagerStorageEndpoint.scala:101)
+	at scala.concurrent.Future$.$anonfun$apply$1(Future.scala:659)
+	at scala.util.Success.$anonfun$map$1(Try.scala:255)
+	at scala.util.Success.map(Try.scala:213)
+	at scala.concurrent.Future.$anonfun$map$1(Future.scala:292)
+	at scala.concurrent.impl.Promise.liftedTree1$1(Promise.scala:33)
+	at scala.concurrent.impl.Promise.$anonfun$transform$1(Promise.scala:33)
+	at scala.concurrent.impl.CallbackRunnable.run(Promise.scala:64)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Training time: 82.90 seconds
+
+========== DEBUG INFORMATION ==========
+
+Label mapping:
+0 -> Culture
+1 -> Finance
+2 -> Medical
+3 -> Politics
+4 -> Religion
+5 -> Sports
+6 -> Tech
+
+Prediction distribution:
++--------------+-----+
+|predictedLabel|count|
++--------------+-----+
+|Culture       |309  |
+|Finance       |304  |
+|Medical       |332  |
+|Politics      |334  |
+|Religion      |327  |
+|Sports        |325  |
+|Tech          |344  |
++--------------+-----+
+
+
+Actual vs Predicted:
++--------+--------------+-----+
+|label   |predictedLabel|count|
++--------+--------------+-----+
+|Culture |Culture       |295  |
+|Culture |Politics      |4    |
+|Culture |Religion      |25   |
+|Culture |Tech          |1    |
+|Finance |Finance       |299  |
+|Finance |Medical       |3    |
+|Finance |Politics      |2    |
+|Finance |Tech          |21   |
+|Medical |Culture       |1    |
+|Medical |Medical       |317  |
+|Medical |Politics      |3    |
+|Medical |Sports        |1    |
+|Medical |Tech          |3    |
+|Politics|Culture       |2    |
+|Politics|Finance       |3    |
+|Politics|Medical       |2    |
+|Politics|Politics      |316  |
+|Politics|Religion      |1    |
+|Politics|Sports        |1    |
+|Religion|Culture       |9    |
+|Religion|Medical       |7    |
+|Religion|Politics      |6    |
+|Religion|Religion      |301  |
+|Religion|Tech          |2    |
+|Sports  |Politics      |2    |
+|Sports  |Sports        |322  |
+|Sports  |Tech          |1    |
+|Tech    |Culture       |2    |
+|Tech    |Finance       |2    |
+|Tech    |Medical       |3    |
+|Tech    |Politics      |1    |
+|Tech    |Sports        |1    |
+|Tech    |Tech          |316  |
++--------+--------------+-----+
+
+
+========== RESULTS ==========
+Predictions evaluated: 2275
+Accuracy: 0.9521
+Precision: 0.9527
+Recall: 0.9521
+F1 Score: 0.9520
+
+========== PERFORMANCE ==========
+Data loading time: 38.68 seconds
+Training time: 82.90 seconds
+Classification time: 11.82 seconds
+Throughput: 192.55 articles/second
++-------+------------+----------+--------------+
+|label  |indexedLabel|prediction|predictedLabel|
++-------+------------+----------+--------------+
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |0.0       |Culture       |
+|Culture|0.0         |3.0       |Politics      |
+|Culture|0.0         |4.0       |Religion      |
+|Culture|0.0         |0.0       |Culture       |
++-------+------------+----------+--------------+
+only showing top 10 rows
+
+
+Pipeline completed successfully.
