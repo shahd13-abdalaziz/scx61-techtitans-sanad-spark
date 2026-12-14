@@ -1,0 +1,17 @@
+[preflight] workers alive: 2 | worker2 ip: 172.19.0.4
+[kill] 19:28:29 SIGKILL worker2 (job running: 1, fit started: 1)
+
+========== FAULT-TOLERANCE REPORT ==========
+worker2 had an executor before the kill : yes
+training had started before the kill    : yes
+job still running at kill time          : yes
+driver logged executor loss on worker2  : yes
+master state of worker2 after kill      : not ALIVE (DEAD)
+'Lost task' lines / resubmit lines      : 2 / 0
+job exit code / finished / timed out    : 0 / yes / no
+time from kill to job end               : 326s
+
+VERDICT: VALID. worker2 was killed mid-job and Spark noticed.
+RESULT : Spark RECOVERED: the job finished on the remaining worker.
+[cleanup] worker2 restarted, alive workers: 2
+full driver log: results/fault_tolerance.log
