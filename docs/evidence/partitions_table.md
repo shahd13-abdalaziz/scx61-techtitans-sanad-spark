@@ -1,6 +1,6 @@
 ## Partitions results (generated from results/partitions.csv)
 
-Hardware: Windows-10-10.0.19045-SP0, 8 logical CPUs (add the RAM and laptop model). All containers share this one host CPU.
+Hardware: Intel Core i7-7820HQ, 8 logical CPUs, 31.85 GB RAM. Docker allocated 8 CPUs / 15.55 GiB, with one master and two workers at 1 core each.
 
 | Partitions | Train time, median (s) | stdev | Classification (articles/s), median | stdev | Accuracy |
 |-----------:|-----------------------:|------:|------------------------------------:|------:|---------:|
