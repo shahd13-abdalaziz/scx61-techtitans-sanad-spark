@@ -47,7 +47,6 @@ def load_articles(
         if not category_dir.is_dir():
             continue
 
-        # Recursive search, consistent with the Serial implementation.
         files = sorted(category_dir.rglob("*.txt"))
 
         if data_pct < 100:
@@ -181,6 +180,7 @@ def split_using_test_list(data, test_list):
 
 
 def build_pipeline(max_features=50000, max_iter=300):
+
     label_indexer = StringIndexer(
         inputCol="label",
         outputCol="indexedLabel",
@@ -230,10 +230,12 @@ def build_pipeline(max_features=50000, max_iter=300):
         classifier
     ])
 
-def evaluate_model(predictions):
+
+def evaluate_model(predictions, class_labels):
 
     metrics = {}
 
+    # Overall metrics
     for metric in [
         "accuracy",
         "weightedPrecision",
@@ -247,6 +249,47 @@ def evaluate_model(predictions):
         )
 
         metrics[metric] = evaluator.evaluate(predictions)
+
+    # Per-class metrics
+    per_class = []
+
+    for index, category in enumerate(class_labels):
+
+        class_metrics = {}
+
+        for metric in [
+            "precisionByLabel",
+            "recallByLabel",
+            "fMeasureByLabel"
+        ]:
+            evaluator = MulticlassClassificationEvaluator(
+                labelCol="indexedLabel",
+                predictionCol="prediction",
+                metricName=metric,
+                metricLabel=float(index)
+            )
+
+            class_metrics[metric] = evaluator.evaluate(predictions)
+
+        support = predictions.filter(
+            F.col("indexedLabel") == float(index)
+        ).count()
+
+        per_class.append({
+            "category": category,
+            "precision": class_metrics["precisionByLabel"],
+            "recall": class_metrics["recallByLabel"],
+            "f1": class_metrics["fMeasureByLabel"],
+            "support": support
+        })
+
+    metrics["perClass"] = per_class
+
+    # Macro-F1: average F1 across all categories
+    metrics["macroF1"] = (
+        sum(item["f1"] for item in per_class) / len(per_class)
+        if per_class else 0.0
+    )
 
     return metrics
 
@@ -436,22 +479,61 @@ def main():
 
             prediction_count = predictions.count()
 
-            # Temporary diagnostic output.
             predictions = print_debug_information(
                 predictions,
                 model
             )
 
-            metrics = evaluate_model(predictions)
+            # Print predictions for correctness comparison
+            print("\n========== PREDICTION RECORDS ==========")
+
+            for row in predictions.select(
+                "path",
+                "label",
+                "predictedLabel"
+            ).orderBy("path").collect():
+                print(
+                    f"PREDICTION\t{row['path']}\t"
+                    f"{row['label']}\t{row['predictedLabel']}"
+                )
+
+            class_labels = model.stages[0].labels
+
+            metrics = evaluate_model(
+                predictions,
+                class_labels
+            )
 
             classification_time = time.time() - start_classification
 
             print("\n========== RESULTS ==========")
             print(f"Predictions evaluated: {prediction_count}")
             print(f"Accuracy: {metrics['accuracy']:.4f}")
-            print(f"Precision: {metrics['weightedPrecision']:.4f}")
-            print(f"Recall: {metrics['weightedRecall']:.4f}")
-            print(f"F1 Score: {metrics['f1']:.4f}")
+            print(
+                f"Weighted Precision: "
+                f"{metrics['weightedPrecision']:.4f}"
+            )
+            print(
+                f"Weighted Recall: "
+                f"{metrics['weightedRecall']:.4f}"
+            )
+            print(f"Weighted F1: {metrics['f1']:.4f}")
+            print(f"Macro-F1: {metrics['macroF1']:.4f}")
+
+            print("\nPer-class metrics:")
+            print(
+                f"{'Category':<15} {'Precision':>10} "
+                f"{'Recall':>10} {'F1':>10} {'Support':>10}"
+            )
+
+            for item in metrics["perClass"]:
+                print(
+                    f"{item['category']:<15} "
+                    f"{item['precision']:>10.4f} "
+                    f"{item['recall']:>10.4f} "
+                    f"{item['f1']:>10.4f} "
+                    f"{item['support']:>10}"
+                )
 
             throughput = (
                 prediction_count / classification_time
