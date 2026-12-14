@@ -1,0 +1,2 @@
+partitions,n_runs,n_train,n_test,train_s_median,train_s_min,train_s_max,train_s_stdev,classify_s_median,classify_s_min,classify_s_max,classify_s_stdev,articles_per_s_median,articles_per_s_min,articles_per_s_max,articles_per_s_stdev,accuracy_median,accuracy_min,accuracy_max,accuracy_stdev
+8,3,36321,9179,74.6077,71.4755,109.716,21.2318,5.7167,5.1368,12.1763,3.9076,1605.6,753.8,1786.9,551.6231,0.9573,0.9573,0.9573,0.0
