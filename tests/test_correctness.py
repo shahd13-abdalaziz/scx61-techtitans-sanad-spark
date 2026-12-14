@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = "data/sample"
 TEST_LIST = "data/splits/sample_test_files.txt"
 
-SPARK_MASTER = os.environ.get("SPARK_MASTER", "local[*]")
+SPARK_MASTER = "spark://master:7077"
 TOLERANCE = 0.005
 
 
@@ -57,13 +57,7 @@ def main():
         print(f"FAIL: Test list not found: {TEST_LIST}")
         sys.exit(1)
 
-    spark_submit = shutil.which("spark-submit")
-
-    if not spark_submit:
-        print("FAIL: spark-submit was not found in PATH.")
-        print("Make sure PySpark is installed and Scripts is in PATH.")
-        sys.exit(1)
-
+    
     # Run Serial model
     serial_accuracy = run_command(
         [
@@ -77,18 +71,21 @@ def main():
 
     # Run Spark model
     spark_command = [
-        "cmd",
-        "/c",
-        spark_submit,
-        "--master",
-        SPARK_MASTER,
-        "src/distributed/train_classify.py",
-        "--data-dir",
-        DATA_DIR,
-        "--test-list",
-        TEST_LIST,
-        "--cache",
-    ]
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "master",
+    "spark-submit",
+    "--master",
+    SPARK_MASTER,
+    "src/distributed/train_classify.py",
+    "--data-dir",
+    DATA_DIR,
+    "--test-list",
+    TEST_LIST,
+    "--cache",
+]
 
     spark_accuracy = run_command(
         spark_command,
