@@ -28,6 +28,20 @@ make test                     # tests
 make down
 ```
 
+## What is verified today
+
+Every number below comes from a run on the full Khaleej data on the team laptop (Intel Core i7-7820HQ,
+8 logical CPUs, 31.85 GB RAM; Docker allocated 8 CPUs / 15.55 GiB), not from a mock or a sample.
+
+| Check | Command | Result |
+|---|---|---|
+| Serial and Spark agree article by article | `make test` | 42/42 sample articles compared, 40 identical predictions (95.24%), identical actual labels; `tests/test_partition_stats.py` 3/3 passed |
+| Partition count vs throughput | `make partitions` | 4 values of N, 1 warm-up + 3 measured runs each; results in the extension section below |
+| Spark survives a worker crash | `make fault` | worker2 SIGKILLed mid-training, verdict `VALID`, job recovered on worker1 in 326 s |
+| Serial vs Spark at scale | `make bench` | 25/50/100% data x 1 and 2 workers x 3 runs; rows land in `benchmarks/results.csv`, chart in `docs/speedup.png` |
+
+Evidence files for the first three live in `docs/evidence/`. Anything not measured yet says so in place.
+
 ## Our extension: how the number of partitions affects throughput
 
 **Question:** why does the partition count change Spark's performance, and is there a best value?
@@ -52,17 +66,27 @@ bash benchmarks/run_partitions.sh data/sample 0 1     # quick smoke test only
 Code: `src/extension/partition_experiment.py`. Output: `results/partitions.csv`
 (median/min/max/stdev per N). All containers share one host CPU, so absolute numbers depend on the laptop.
 
-**Results** (to be filled from `results/partitions.csv`; hardware: ______):
+**Results** (from `results/partitions.csv`; hardware: Intel Core i7-7820HQ, 8 logical CPUs, 31.85 GB RAM;
+Docker allocated 8 CPUs / 15.55 GiB, one master + two workers at 1 core each):
 
-| Partitions | Train time (s) | Classification (articles/s) | Accuracy |
-|-----------:|---------------:|----------------------------:|---------:|
-| 2  |  |  |  |
-| 4  |  |  |  |
-| 8  |  |  |  |
-| 16 |  |  |  |
+| Partitions | Train time, median (s) | Classification (articles/s), median | Accuracy |
+|-----------:|-----------------------:|------------------------------------:|---------:|
+| 2  | 40.04 | 3334.9 | 0.9573 |
+| 4  | 39.59 | 3285.1 | 0.9573 |
+| 8  | 39.09 | 3407.9 | 0.9573 |
+| 16 | 41.51 | 3356.2 | 0.9573 |
 
-**Analysis.** (Write after measuring: where the curve peaks, the task count and shuffle read/write per
-stage in the Spark UI, and why throughput drops at 16.)
+Run-to-run detail per N is in `docs/evidence/partitions_runs.csv`; the table above is generated from the
+CSV by `benchmarks/make_partition_report.py`, not typed by hand.
+
+**Analysis.** Training time and throughput are flat across N: the medians span 39.09-41.51 s (1.06x) and
+3,285-3,408 articles/s (1.04x), and both spreads sit inside the run-to-run noise (largest stdev 1.89 s and
+964 articles/s; one N=4 run dropped to 1,850/s). Accuracy is identical at 0.9573 for every N, so the
+partition count changes neither speed nor quality here. The honest conclusion on this cluster is that the
+partition count is not the bottleneck: with two worker cores and a 45,500-article corpus, Spark spends its
+time in the shuffle and the model fit rather than in starving or overloading two cores. The 4-8 range
+(2-4 partitions per core) remains the sensible default, and what would move the needle next is more
+workers or a larger corpus, not more partitions.
 
 ### Bonus: fault tolerance
 
@@ -71,6 +95,11 @@ data, then checks from evidence that a worker really died: worker2 had an execut
 running at kill time, the driver logged the executor loss, and the master no longer lists worker2 as
 ALIVE. If any of these is missing the script prints `INCONCLUSIVE` instead of a result. Report:
 `results/fault_tolerance_summary.txt`; driver log: `results/fault_tolerance.log`.
-What we expect (to be verified): lost tasks are re-run on the remaining worker, lost cached partitions are
-recomputed from lineage, a task is retried up to `spark.task.maxFailures` (4) times, and the job finishes
-slower. Observations go in `docs/FAILURE_LOG.md`.
+**Result (full data, 2026-12-14).** The kill was verified rather than assumed: worker2 had an executor,
+training had started, the job was still running at kill time, the driver logged the executor loss, and the
+master listed worker2 as `DEAD`. Verdict `VALID`, and Spark **recovered**: the lost tasks were re-run on
+`worker1`, the job finished with exit code 0 in 326 s after the kill, accuracy unchanged at 0.9573. Evidence:
+`docs/evidence/fault_tolerance_summary.txt`, `docs/evidence/fault_tolerance_key_lines.log`,
+`docs/evidence/fault_run.csv`; the full driver log is `results/fault_tolerance.log`. The failure log
+(`docs/FAILURE_LOG.md`) records the two bugs found in the script itself while getting to this result
+(F-01 median from too few samples, F-02 a fault test that could pass without testing a fault).
