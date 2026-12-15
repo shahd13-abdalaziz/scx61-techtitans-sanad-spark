@@ -2,11 +2,15 @@
 import argparse
 import random
 import time
+import math
 from pathlib import Path
 
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
-from pyspark.ml import Pipeline, PipelineModel
+from pyspark.ml import Pipeline, PipelineModel, Transformer
+from pyspark.ml.param.shared import HasInputCol, HasOutputCol
+from pyspark.ml.util import DefaultParamsReadable, DefaultParamsWritable
+from pyspark.ml.linalg import VectorUDT, Vectors, SparseVector
 from pyspark.ml.feature import (
     StringIndexer,
     RegexTokenizer,
@@ -16,6 +20,97 @@ from pyspark.ml.feature import (
 )
 from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+
+
+class SublinearTF(
+    Transformer,
+    HasInputCol,
+    HasOutputCol,
+    DefaultParamsReadable,
+    DefaultParamsWritable
+):
+
+    def __init__(
+        self,
+        inputCol="rawFeatures",
+        outputCol="sublinearFeatures"
+    ):
+        super().__init__()
+
+        self._setDefault(
+            inputCol=inputCol,
+            outputCol=outputCol
+        )
+
+        self._set(
+            inputCol=inputCol,
+            outputCol=outputCol
+        )
+
+    def _transform(self, dataset):
+
+        input_col = self.getInputCol()
+        output_col = self.getOutputCol()
+
+        def apply_sublinear_tf(vector):
+
+            if vector is None:
+                return None
+
+            if isinstance(vector, SparseVector):
+
+                values = [
+                    (int(index), 1.0 + math.log(float(value)))
+                    for index, value in zip(
+                        vector.indices,
+                        vector.values
+                    )
+                    if value > 0
+                ]
+
+                return Vectors.sparse(
+                    vector.size,
+                    values
+                )
+
+            values = [
+                1.0 + math.log(float(value))
+                if value > 0 else 0.0
+                for value in vector
+            ]
+
+            return Vectors.dense(values)
+
+        transform_udf = F.udf(
+            apply_sublinear_tf,
+            VectorUDT()
+        )
+
+        return dataset.withColumn(
+            output_col,
+            transform_udf(F.col(input_col))
+        )
+
+    def transformSchema(self, schema):
+
+        input_col = self.getInputCol()
+        output_col = self.getOutputCol()
+
+        if input_col not in schema.names:
+            raise ValueError(
+                f"Input column not found: {input_col}"
+            )
+
+        if output_col in schema.names:
+            raise ValueError(
+                f"Output column already exists: {output_col}"
+            )
+
+        return schema.add(
+            output_col,
+            VectorUDT(),
+            True
+        )
 
 
 ARABIC_STOP_WORDS = [
@@ -201,8 +296,13 @@ def build_pipeline(max_features=50000, max_iter=300):
         vocabSize=max_features
     )
 
-    idf = IDF(
+    sublinear_tf = SublinearTF(
         inputCol="rawFeatures",
+        outputCol="sublinearFeatures"
+    )
+
+    idf = IDF(
+        inputCol="sublinearFeatures",
         outputCol="tfidf"
     )
 
@@ -225,6 +325,7 @@ def build_pipeline(max_features=50000, max_iter=300):
         label_indexer,
         tokenizer,
         count_vectorizer,
+        sublinear_tf,
         idf,
         normalizer,
         classifier
