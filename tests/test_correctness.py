@@ -163,6 +163,11 @@ def main():
 
     spark_predictions = run_command(
         [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "master",
             "spark-submit",
             "--master",
             SPARK_MASTER,
@@ -204,6 +209,7 @@ def main():
 
     agreements = 0
     class_results = {}
+    disagreements_details = []
 
     for path in sorted(expected_paths):
         actual, serial_predicted = serial_predictions[path]
@@ -223,6 +229,13 @@ def main():
             class_results[actual]["agreement"] += 1
         else:
             class_results[actual]["disagreement"] += 1
+
+            disagreements_details.append({
+                "path": path,
+                "actual": actual,
+                "serial": serial_predicted,
+                "spark": spark_predicted,
+            })
 
     total = len(expected_paths)
     agreement = agreements / total if total else 0
@@ -249,6 +262,18 @@ def main():
             f"{result['disagreement']:>10} "
             f"{class_agreement:>11.2%}"
         )
+
+    print("\n========== DISAGREEMENT DETAILS ==========")
+
+    if disagreements_details:
+        for index, item in enumerate(disagreements_details, start=1):
+            print(f"\nDisagreement #{index}")
+            print(f"Article path:    {item['path']}")
+            print(f"Actual category: {item['actual']}")
+            print(f"Serial predicts: {item['serial']}")
+            print(f"Spark predicts:  {item['spark']}")
+    else:
+        print("No disagreements found. Both models predicted the same labels.")
 
     print(
         "\nAccuracy difference: "

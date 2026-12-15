@@ -2,20 +2,115 @@
 import argparse
 import random
 import time
+import math
 from pathlib import Path
 
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
-from pyspark.ml import Pipeline, PipelineModel
+from pyspark.ml import Pipeline, PipelineModel, Transformer
+from pyspark.ml.param.shared import HasInputCol, HasOutputCol
+from pyspark.ml.util import DefaultParamsReadable, DefaultParamsWritable
+from pyspark.ml.linalg import VectorUDT, Vectors, SparseVector
 from pyspark.ml.feature import (
     StringIndexer,
     RegexTokenizer,
-    HashingTF,
+    CountVectorizer,
     IDF,
     Normalizer,
 )
 from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+
+
+class SublinearTF(
+    Transformer,
+    HasInputCol,
+    HasOutputCol,
+    DefaultParamsReadable,
+    DefaultParamsWritable
+):
+
+    def __init__(
+        self,
+        inputCol="rawFeatures",
+        outputCol="sublinearFeatures"
+    ):
+        super().__init__()
+
+        self._setDefault(
+            inputCol=inputCol,
+            outputCol=outputCol
+        )
+
+        self._set(
+            inputCol=inputCol,
+            outputCol=outputCol
+        )
+
+    def _transform(self, dataset):
+
+        input_col = self.getInputCol()
+        output_col = self.getOutputCol()
+
+        def apply_sublinear_tf(vector):
+
+            if vector is None:
+                return None
+
+            if isinstance(vector, SparseVector):
+
+                values = [
+                    (int(index), 1.0 + math.log(float(value)))
+                    for index, value in zip(
+                        vector.indices,
+                        vector.values
+                    )
+                    if value > 0
+                ]
+
+                return Vectors.sparse(
+                    vector.size,
+                    values
+                )
+
+            values = [
+                1.0 + math.log(float(value))
+                if value > 0 else 0.0
+                for value in vector
+            ]
+
+            return Vectors.dense(values)
+
+        transform_udf = F.udf(
+            apply_sublinear_tf,
+            VectorUDT()
+        )
+
+        return dataset.withColumn(
+            output_col,
+            transform_udf(F.col(input_col))
+        )
+
+    def transformSchema(self, schema):
+
+        input_col = self.getInputCol()
+        output_col = self.getOutputCol()
+
+        if input_col not in schema.names:
+            raise ValueError(
+                f"Input column not found: {input_col}"
+            )
+
+        if output_col in schema.names:
+            raise ValueError(
+                f"Output column already exists: {output_col}"
+            )
+
+        return schema.add(
+            output_col,
+            VectorUDT(),
+            True
+        )
 
 
 ARABIC_STOP_WORDS = [
@@ -195,14 +290,19 @@ def build_pipeline(max_features=50000, max_iter=300):
         toLowercase=True
     )
 
-    hashing_tf = HashingTF(
+    count_vectorizer = CountVectorizer(
         inputCol="words",
         outputCol="rawFeatures",
-        numFeatures=max_features
+        vocabSize=max_features
+    )
+
+    sublinear_tf = SublinearTF(
+        inputCol="rawFeatures",
+        outputCol="sublinearFeatures"
     )
 
     idf = IDF(
-        inputCol="rawFeatures",
+        inputCol="sublinearFeatures",
         outputCol="tfidf"
     )
 
@@ -224,7 +324,8 @@ def build_pipeline(max_features=50000, max_iter=300):
     return Pipeline(stages=[
         label_indexer,
         tokenizer,
-        hashing_tf,
+        count_vectorizer,
+        sublinear_tf,
         idf,
         normalizer,
         classifier
@@ -235,7 +336,6 @@ def evaluate_model(predictions, class_labels):
 
     metrics = {}
 
-    # Overall metrics
     for metric in [
         "accuracy",
         "weightedPrecision",
@@ -250,7 +350,6 @@ def evaluate_model(predictions, class_labels):
 
         metrics[metric] = evaluator.evaluate(predictions)
 
-    # Per-class metrics
     per_class = []
 
     for index, category in enumerate(class_labels):
@@ -285,7 +384,6 @@ def evaluate_model(predictions, class_labels):
 
     metrics["perClass"] = per_class
 
-    # Macro-F1: average F1 across all categories
     metrics["macroF1"] = (
         sum(item["f1"] for item in per_class) / len(per_class)
         if per_class else 0.0
@@ -484,7 +582,6 @@ def main():
                 model
             )
 
-            # Print predictions for correctness comparison
             print("\n========== PREDICTION RECORDS ==========")
 
             for row in predictions.select(
