@@ -163,11 +163,6 @@ def main():
 
     spark_predictions = run_command(
         [
-            "docker",
-            "compose",
-            "exec",
-            "-T",
-            "master",
             "spark-submit",
             "--master",
             SPARK_MASTER,
