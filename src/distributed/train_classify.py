@@ -10,7 +10,7 @@ from pyspark.ml import Pipeline, PipelineModel
 from pyspark.ml.feature import (
     StringIndexer,
     RegexTokenizer,
-    HashingTF,
+    CountVectorizer,
     IDF,
     Normalizer,
 )
@@ -195,10 +195,10 @@ def build_pipeline(max_features=50000, max_iter=300):
         toLowercase=True
     )
 
-    hashing_tf = HashingTF(
+    count_vectorizer = CountVectorizer(
         inputCol="words",
         outputCol="rawFeatures",
-        numFeatures=max_features
+        vocabSize=max_features
     )
 
     idf = IDF(
@@ -224,7 +224,7 @@ def build_pipeline(max_features=50000, max_iter=300):
     return Pipeline(stages=[
         label_indexer,
         tokenizer,
-        hashing_tf,
+        count_vectorizer,
         idf,
         normalizer,
         classifier
@@ -235,7 +235,6 @@ def evaluate_model(predictions, class_labels):
 
     metrics = {}
 
-    # Overall metrics
     for metric in [
         "accuracy",
         "weightedPrecision",
@@ -250,7 +249,6 @@ def evaluate_model(predictions, class_labels):
 
         metrics[metric] = evaluator.evaluate(predictions)
 
-    # Per-class metrics
     per_class = []
 
     for index, category in enumerate(class_labels):
@@ -285,7 +283,6 @@ def evaluate_model(predictions, class_labels):
 
     metrics["perClass"] = per_class
 
-    # Macro-F1: average F1 across all categories
     metrics["macroF1"] = (
         sum(item["f1"] for item in per_class) / len(per_class)
         if per_class else 0.0
@@ -484,7 +481,6 @@ def main():
                 model
             )
 
-            # Print predictions for correctness comparison
             print("\n========== PREDICTION RECORDS ==========")
 
             for row in predictions.select(
